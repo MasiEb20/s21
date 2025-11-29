@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آزمون آنلاین کلاس دوم</title>
+    <style>
+        body {
+            font-family: 'Tahoma', 'Segoe UI', sans-serif;
+            /* رنگ‌بندی شاد و کودکانه (نارنجی و زرد) */
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            width: 95%;
+            text-align: center;
+            border: 5px solid #fff;
+            position: relative;
+            display: none; /* همه صفحات ابتدا مخفی */
+            animation: slideUp 0.6s ease;
+        }
+
+        .active { display: block; }
+
+        h1, h2 { color: #e65100; margin-bottom: 20px; }
+        
+        /* استایل ورودی‌ها */
+        input {
+            width: 100%; padding: 15px; border: 2px solid #ddd; border-radius: 15px;
+            font-family: inherit; font-size: 1.1em; outline: none; margin-bottom: 20px;
+            box-sizing: border-box; background: #fdfdfd; transition: 0.3s;
+        }
+        input:focus { border-color: #ff9800; background: #fff; }
+        label { display: block; text-align: right; margin-bottom: 8px; font-weight: bold; color: #555; }
+
+        /* دکمه‌ها */
+        .btn {
+            background: linear-gradient(to right, #ff9800, #ff5722);
+            color: white; padding: 15px 40px; border: none; border-radius: 50px;
+            font-size: 1.2em; cursor: pointer; width: 100%; transition: transform 0.2s;
+            box-shadow: 0 5px 15px rgba(255, 87, 34, 0.4); font-weight: bold;
+        }
+        .btn:hover { transform: scale(1.03); }
+        .btn-green { background: linear-gradient(to right, #43a047, #66bb6a); box-shadow: 0 5px 15px rgba(67, 160, 71, 0.4); }
+        .btn-blue { background: linear-gradient(to right, #42a5f5, #1e88e5); margin-top: 15px; }
+
+        /* تایمر */
+        .timer-box {
+            background: #fff; color: #e65100; padding: 10px 25px;
+            border-radius: 50px; font-size: 1.5em; font-weight: bold;
+            display: inline-block; margin-bottom: 25px; border: 2px solid #e65100;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        /* سوالات */
+        .question-box {
+            background: #fff3e0; padding: 15px; border-radius: 15px;
+            margin-bottom: 20px; text-align: right; border: 1px solid #ffe0b2;
+        }
+        .q-text { font-weight: bold; font-size: 1.1em; margin-bottom: 15px; color: #e65100; }
+        .option-label {
+            display: block; background: white; padding: 10px; margin: 8px 0;
+            border-radius: 10px; cursor: pointer; border: 2px solid transparent; transition: 0.2s;
+        }
+        .option-label:hover { border-color: #ff9800; background: #fff8e1; }
+        input[type="radio"] { width: auto; margin-left: 10px; transform: scale(1.2); }
+
+        /* نتایج */
+        .score-circle {
+            width: 150px; height: 150px; background: #ff9800; color: white;
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            font-size: 4em; font-weight: bold; margin: 20px auto; border: 5px solid #fff;
+            box-shadow: 0 10px 20px rgba(255, 152, 0, 0.3);
+        }
+        .answer-key {
+            display: none; background: #fff; text-align: right; margin-top: 20px;
+            padding: 10px; border-radius: 15px; border: 2px dashed #ccc;
+        }
+        .ans-item { padding: 10px; border-bottom: 1px solid #eee; }
+        
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="page1" class="container active">
+        <h1>👋 سلام ماجراجوی کوچک</h1>
+        <p>به آزمون کلاس دوم خوش آمدی.</p>
+        <div style="background:#fff3e0; padding:15px; border-radius:15px; margin:20px 0;">
+            <p>⏳ زمان آزمون: <strong>۷ دقیقه</strong></p>
+            <p>📝 تعداد سوال: <strong>۵ سوال</strong></p>
+            <p>🏆 نمره کل: <strong>۱۰ نمره</strong></p>
+        </div>
+
+        <label>نام و نام خانوادگی:</label>
+        <input type="text" id="fullname" placeholder="مثلاً: علی رضایی">
+        
+        <button class="btn" onclick="startQuiz()">شروع آزمون 🚀</button>
+    </div>
+
+    <div id="page2" class="container">
+        <div class="timer-box">⏰ <span id="timer">07:00</span></div>
+        <h3 style="color:#555; margin-top:0;">نام دانش‌آموز: <span id="studentDisplay" style="color:#e65100;"></span></h3>
+        
+        <div id="questionsContainer"></div>
+        
+        <button class="btn btn-green" onclick="submitQuiz()">ثبت پاسخ‌ها و پایان ✅</button>
+    </div>
+
+    <div id="page3" class="container">
+        <h1>کارنامه آزمون</h1>
+        <h3>دانش‌آموز: <span id="finalName" style="color:#e65100;"></span></h3>
+        
+        <div class="score-circle" id="finalScore">?</div>
+        <p id="feedbackMsg" style="font-weight:bold; font-size:1.2em; line-height:1.6;"></p>
+        
+        <button class="btn btn-blue" onclick="toggleAnswers()">👁️ مشاهده پاسخنامه</button>
+        
+        <div id="answerKeyBox" class="answer-key"></div>
+    </div>
+
+    <script>
+        // --- سوالات کلاس دوم ---
+        // سوال 4 طبق درخواست شما تغییر کرد
+        const questions = [
+            {
+                q: "۱. منظور از «فناوری» چیست؟",
+                opts: ["چیزهایی که در جنگل پیدا می‌شود", "وسایلی که انسان ساخته تا کارها راحت‌تر شود", "فقط وسایل بازی کامپیوتری", "نقاشی‌های روی دیوار"],
+                a: 1 
+            },
+            {
+                q: "۲. کدام یک از وسایل زیر، نمونه‌ای از فناوری در خانه است؟",
+                opts: ["ماشین لباسشویی", "درخت", "سنگ", "گل"],
+                a: 0
+            },
+            {
+                q: "۳. اولین کامپیوترهای جهان چه اندازه‌ای داشتند؟",
+                opts: ["بسیار کوچک (مثل ساعت)", "اندازه یک کیف دستی", "بسیار بزرگ (اندازه یک اتاق)", "نامرئی بودند"],
+                a: 2
+            },
+            {
+                q: "۴. کدام بخش کامپیوتر مثل «مغز» است و همه فکرها آنجا انجام می‌شود؟",
+                opts: ["ماوس", "کیس (Case)", "مانیتور", "اسپیکر"],
+                a: 1
+            },
+            {
+                q: "۵. برای جابجا کردن فلش (نشانگر) روی صفحه نمایش، از چه وسیله‌ای استفاده می‌کنیم؟",
+                opts: ["ماوس (موشواره)", "اسپیکر", "کیس", "مانیتور"],
+                a: 0
+            }
+        ];
+
+        let timeLeft = 420; // 7 دقیقه
+        let timerInterval;
+        let userName = "";
+
+        // شروع آزمون
+        function startQuiz() {
+            const nameInput = document.getElementById('fullname').value;
+            if(nameInput.trim() === "") {
+                alert("لطفاً نام خود را وارد کنید 😊");
+                return;
+            }
+            userName = nameInput;
+            document.getElementById('studentDisplay').innerText = userName;
+            document.getElementById('finalName').innerText = userName;
+
+            // ساخت سوالات
+            let html = "";
+            questions.forEach((item, index) => {
+                html += `<div class="question-box">
+                    <div class="q-text">${item.q}</div>`;
+                item.opts.forEach((opt, i) => {
+                    html += `<label class="option-label">
+                        <input type="radio" name="q${index}" value="${i}"> ${opt}
+                    </label>`;
+                });
+                html += `</div>`;
+            });
+            document.getElementById('questionsContainer').innerHTML = html;
+
+            document.getElementById('page1').classList.remove('active');
+            document.getElementById('page2').classList.add('active');
+
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                let m = Math.floor(timeLeft / 60);
+                let s = timeLeft % 60;
+                if(s < 10) s = "0" + s;
+                document.getElementById('timer').innerText = `0${m}:${s}`;
+
+                if(timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("زمان تمام شد!");
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        // پایان و نمره دهی
+        function submitQuiz() {
+            clearInterval(timerInterval);
+            let score = 0;
+            let answerHtml = "<h3>پاسخنامه تشریحی:</h3>";
+
+            questions.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                const userAns = selected ? parseInt(selected.value) : -1;
+
+                let status = "";
+                if(userAns === item.a) {
+                    score += 2;
+                    status = `<span style="color:green">✅ صحیح</span>`;
+                } else {
+                    status = `<span style="color:red">❌ اشتباه</span>`;
+                }
+
+                answerHtml += `<div class="ans-item">
+                    <p><strong>سوال ${index+1}:</strong> ${item.q}</p>
+                    <p>پاسخ شما: ${userAns !== -1 ? item.opts[userAns] : "بدون پاسخ"} (${status})</p>`;
+                
+                if(userAns !== item.a) {
+                    answerHtml += `<p style="color:#e65100">💡 پاسخ صحیح: <strong>${item.opts[item.a]}</strong></p>`;
+                }
+                answerHtml += `</div>`;
+            });
+
+            document.getElementById('page2').classList.remove('active');
+            document.getElementById('page3').classList.add('active');
+            
+            document.getElementById('finalScore').innerText = score;
+            document.getElementById('answerKeyBox').innerHTML = answerHtml;
+
+            // --- بازخوردها ---
+            const msg = document.getElementById('feedbackMsg');
+            if(score === 10) { 
+                msg.innerText = "ماشاءالله قهرمان! 🌟 تو فوق‌العاده‌ای! همه چیز رو کامل و دقیق یاد گرفتی. بهت افتخار می‌کنم! 👏"; 
+                msg.style.color = "#2e7d32"; 
+            }
+            else if(score >= 6) { 
+                msg.innerText = "آفرین عزیزم! 👏 عملکردت خیلی خوب بود. فقط چند تا بی‌دقتی کوچولو داشتی. مطمئنم دفعه بعد عالی می‌شی! 💪"; 
+                msg.style.color = "#1565c0"; 
+            }
+            else { 
+                msg.innerText = "تلاشت قشنگ بود دوست خوبم ❤️. اشکالی نداره، یادگیری زمان می‌بره. دوباره درس رو مرور کن، حتماً موفق می‌شی! ✨"; 
+                msg.style.color = "#ef6c00"; 
+            }
+        }
+
+        function toggleAnswers() {
+            const box = document.getElementById('answerKeyBox');
+            if(box.style.display === "block") box.style.display = "none";
+            else {
+                box.style.display = "block";
+                setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 100);
+            }
+        }
+    </script>
+
+</body>
+</html>
